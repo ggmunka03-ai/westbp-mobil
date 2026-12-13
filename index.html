@@ -58,6 +58,23 @@ h2{margin:0;font-size:16px;font-weight:700}
 .kpi.main .k{color:#C9DCEB}.kpi.main .v{font-size:30px}
 .due{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .due:first-of-type{border-top:0}
+.tx{display:flex;flex-direction:column}
+.tx details{border-top:1px solid var(--line)}
+.tx details:first-child{border-top:0}
+.tx summary{list-style:none;display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:11px 0;cursor:pointer;font-size:14px}
+.tx summary::-webkit-details-marker{display:none}
+.tx .hd{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:6px;font-size:12px;font-weight:600;color:var(--mut);padding-bottom:6px}
+.tx .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx .c small{display:block;font-size:11px;font-weight:600}
+.ok2{color:#2E7D4F}.op{color:#A4471A}.est{color:var(--mut)}
+.basis{background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.basis div{display:flex;justify-content:space-between;gap:10px}
+.basis div span:last-child{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.yr{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.yr:first-child{border-top:0}
+.yr .l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.yr .l span{font-size:13px;color:var(--mut)}
+.yr .r{font-weight:700;white-space:nowrap;text-align:right}
 .due .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .due .t b{font-size:15px}
 .due .t span{font-size:13px;color:var(--mut)}
@@ -73,8 +90,8 @@ h2{margin:0;font-size:16px;font-weight:700}
 .bk .l b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk .l span{color:var(--mut);font-size:13px}
 .bk .r{text-align:right;white-space:nowrap;font-weight:600}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.tabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);min-height:52px;border-radius:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mut);min-height:52px;padding:0 2px;white-space:nowrap;border-radius:12px}
 .tabs button[aria-selected=true]{color:var(--pri);background:var(--soft)}
 .tabs svg{width:24px;height:24px}
 .hide{display:none!important}
@@ -170,6 +187,15 @@ h2{margin:0;font-size:16px;font-weight:700}
     <button class="btn2" type="button" id="reload">Frissítés</button>
   </section>
 
+  <!-- ADÓK -->
+  <section id="p-ado" class="hide" style="flex-direction:column;gap:18px">
+    <div class="kpis" id="aKpi"></div>
+    <div class="card" style="gap:0"><h2 style="margin-bottom:6px">Következő befizetések</h2><div id="aNext"></div><span class="hint" style="margin-top:8px">A következő 4 hónap minden tétele, a lejárt és még be nem fizetett havi adókkal együtt.</span></div>
+    <div class="card" style="gap:6px"><h2 id="aMT">Havi adók</h2><span class="hint">Koppints egy hónapra: ott vannak a bevalláshoz szükséges számok.</span><div class="tx" id="aMon"></div></div>
+    <div class="card" style="gap:0"><h2 style="margin-bottom:6px">Éves tételek és bevallások</h2><div id="aYr"></div></div>
+    <div class="card"><h2 id="aSzT">SZJA-bevalláshoz</h2><div class="basis" id="aSz" style="margin:0"></div><span class="hint">A táblázat adatai alapján. Hogy pontosan mi kerül a bevallásba, azt Móni ellenőrzi.</span></div>
+  </section>
+
   <!-- GRAFIKONOK -->
   <section id="p-graf" class="hide" style="flex-direction:column;gap:18px">
     <div id="gIns"></div>
@@ -187,9 +213,10 @@ h2{margin:0;font-size:16px;font-weight:700}
 </div>
 
 <nav class="tabs" role="tablist">
-  <button type="button" role="tab" data-tab="fog" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>Új foglalás</button>
+  <button type="button" role="tab" data-tab="fog" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>Foglalás</button>
   <button type="button" role="tab" data-tab="rez" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 13l-2 3h4l-2 3"/></svg>Rezsi</button>
   <button type="button" role="tab" data-tab="kim" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Kimutatás</button>
+  <button type="button" role="tab" data-tab="ado" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>Adók</button>
   <button type="button" role="tab" data-tab="graf" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg>Grafikonok</button>
 </nav>
 
@@ -225,8 +252,8 @@ async function call(fn, ...args) {
 /* ---- fülek ---- */
 function tab(t) {
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  ['fog','rez','kim','graf'].forEach(x => { const el = $('p-' + x); el.classList.toggle('hide', x !== t); el.style.display = x === t ? 'flex' : ''; });
-  $('title').textContent = { fog: 'Új foglalás', rez: 'Havi rezsi', kim: 'Kimutatás', graf: 'Grafikonok' }[t];
+  ['fog','rez','kim','ado','graf'].forEach(x => { const el = $('p-' + x); el.classList.toggle('hide', x !== t); el.style.display = x === t ? 'flex' : ''; });
+  $('title').textContent = { fog: 'Új foglalás', rez: 'Havi rezsi', kim: 'Kimutatás', ado: 'Adók és bevallások', graf: 'Grafikonok' }[t];
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
@@ -398,6 +425,92 @@ function renderKim() {
 }
 $('reload').onclick = () => load(true);
 
+/* ---- adók és bevallások ---- */
+function renderAdo() {
+  const ev = String(D.set.EV || D.today.slice(0, 4));
+  const curM = D.today.slice(0, 7);
+  const ms = D.months.filter(m => m.m.startsWith(ev) && (m.brutto > 0 || m.m <= curM));
+  const KINDS = [['IFA', 'ifa', 'ifaKesz', 'ifaHat'], ['TFH', 'tfh', 'tfhKesz', 'tfhHat'], ['ÁFA', 'afa', 'afaKesz', 'tfhHat']];
+  let tot = 0, paid = 0;
+  ms.forEach(m => KINDS.forEach(k => { const a = m[k[1]] || 0; tot += a; if (m[k[2]]) paid += a; }));
+  const yrs = (D.eves || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const yrOpen = yrs.filter(y => !/^(igen|kész)$/i.test(y.done) && y.amount > 0);
+  $('aKpi').innerHTML = [
+    ['main', 'Havi adók ' + ev + ' (IFA + TFH + ÁFA)', ft(tot)],
+    ['', 'Ebből befizetve', ft(paid)],
+    ['', 'Még fizetendő', ft(tot - paid)],
+    ['', 'Éves tételek hátra', ft(yrOpen.reduce((a, y) => a + y.amount, 0))],
+    ['', 'Adó a bruttó %-ában', ms.reduce((a, m) => a + m.brutto, 0) ? Math.round(tot / ms.reduce((a, m) => a + m.brutto, 0) * 1000) / 10 + '%' : '–']
+  ].map(k => `<div class="kpi ${k[0]}"><span class="k">${esc(k[1])}</span><span class="v">${esc(k[2])}</span></div>`).join('');
+  // következő befizetések
+  const lim = ISO(U(D.today) + 122 * DAY);
+  const items = [];
+  D.months.forEach(m => KINDS.forEach(k => {
+    const a = m[k[1]] || 0, d = m[k[3]];
+    if (a <= 0 || m[k[2]] || !d || d > lim) return;
+    items.push({ m: m.m, kind: k[0], amt: a, date: d, est: m.m >= curM });
+  }));
+  yrs.forEach(y => { if (!/^(igen|kész)$/i.test(y.done) && y.date >= D.today && y.date <= lim) items.push({ kind: y.name, amt: y.amount, date: y.date, yearly: true }); });
+  items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  $('aNext').innerHTML = items.length ? items.map((x, i) => {
+    const l = days(D.today, x.date);
+    const pill = l < 0 ? `<span class="pill late">lejárt</span>` : l <= 7 ? `<span class="pill soon">${l === 0 ? 'ma' : l + ' nap'}</span>` : `<span class="pill ok">${l} nap</span>`;
+    const what = x.yearly ? esc(x.kind) : `${esc(x.kind)} – ${esc(HU_MF[+x.m.split('-')[1] - 1])}`;
+    const amt = x.amt ? ft(x.amt) + (x.est ? ' <span class="est" style="font-weight:500">(becslés, a hónap még tart)</span>' : '') : 'nincs fizetendő összeg';
+    const btn = !x.yearly && !x.est ? `<button class="btn3" type="button" data-apaid="${i}">Befizetve</button>` : '';
+    return `<div class="due"><div class="t"><b>${what}</b><span style="color:var(--ink);font-weight:600">${amt}</span><span>Határidő: ${dhu(x.date)} ${pill}</span></div>${btn}</div>`;
+  }).join('') : '<span class="hint" style="padding:6px 0">A következő hónapokban nincs befizetendő tétel.</span>';
+  $('aNext').querySelectorAll('[data-apaid]').forEach(b => b.onclick = async () => {
+    const x = items[+b.dataset.apaid]; b.disabled = true; b.textContent = '…';
+    try { await call('appMarkPaid', x.m, x.kind); await load(true); tab('ado'); } catch (e) { b.disabled = false; b.textContent = 'Hiba'; }
+  });
+  // havi táblázat
+  $('aMT').textContent = 'Havi adók ' + ev;
+  const rIFA = Number(D.set.IFA) || 0, rTFH = Number(D.set.TFH) || 0;
+  const cell = (m, k) => {
+    const a = m[k[1]] || 0;
+    if (!a) return `<span class="c est">–</span>`;
+    const st = m[k[2]] ? '<small class="ok2">✓ befizetve</small>' : m.m >= curM ? '<small class="est">becslés</small>' : '<small class="op">fizetendő</small>';
+    return `<span class="c">${grp(a)}${st}</span>`;
+  };
+  $('aMon').innerHTML = `<div class="hd"><span>Hónap</span><span class="c">IFA</span><span class="c">TFH</span><span class="c">ÁFA</span></div>` + ms.map(m => {
+    const mi = +m.m.split('-')[1] - 1;
+    const rows = [
+      ['Bruttó bevétel', ft(m.brutto)],
+      ['Vendégéjszakák', Math.round(m.ejsz) + ' éj'],
+      ['IFA alapja (' + Math.round(rIFA * 100) + '%)', rIFA ? ft(m.ifa / rIFA) : '–'],
+      ['IFA fizetendő · határidő', ft(m.ifa) + ' · ' + dhu(m.ifaHat)],
+      ['TFH alapja (' + Math.round(rTFH * 100) + '%)', rTFH ? ft(m.tfh / rTFH) : '–'],
+      ['TFH fizetendő · határidő', ft(m.tfh) + ' · ' + dhu(m.tfhHat)],
+      ['Platform-jutalék', ft(m.jut)],
+      ['ÁFA fizetendő · határidő', ft(m.afa) + ' · ' + dhu(m.tfhHat)],
+      ['Nálatok marad (adók után)', ft(m.netto)]
+    ];
+    return `<details><summary><span style="font-weight:600">${HU_M[mi]}</span>${KINDS.map(k => cell(m, k)).join('')}</summary><div class="basis">${rows.map(r => `<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')}</div></details>`;
+  }).join('') + `<div class="hd" style="border-top:1px solid var(--line);padding-top:10px;margin-top:2px;color:var(--ink);font-size:14px"><span>Összesen</span>${KINDS.map(k => `<span class="c">${grp(ms.reduce((a, m) => a + (m[k[1]] || 0), 0))}</span>`).join('')}</div>`;
+  // éves tételek
+  $('aYr').innerHTML = yrs.length ? yrs.map(y => {
+    const done = /^(igen|kész)$/i.test(y.done);
+    const l = days(D.today, y.date);
+    const st = done ? '<span class="ok2">✓ kész</span>' : l < 0 ? '<span class="op">lejárt</span>' : l + ' nap múlva';
+    return `<div class="yr"><div class="l"><b style="font-weight:600">${esc(y.name)}</b><span>${y.date.slice(0, 4)}. ${dhu(y.date)} · ${st}</span></div><div class="r">${y.amount ? ft(y.amount) : '–'}</div></div>`;
+  }).join('') : '<span class="hint">Nincs éves tétel a táblázatban.</span>';
+  // SZJA
+  const all = D.months.filter(m => m.m.startsWith(ev));
+  const s = k => all.reduce((a, m) => a + (m[k] || 0), 0);
+  const tet = (Number(D.set.TETELES) || 0) * (Number(D.set.SZOBA) || 1);
+  $('aSzT').textContent = 'SZJA-bevalláshoz (' + ev + ')';
+  $('aSz').innerHTML = [
+    ['Éves bruttó bevétel', ft(s('brutto'))],
+    ['Platform-jutalékok', ft(s('jut'))],
+    ['Vendégéjszakák', Math.round(s('ejsz')) + ' éj'],
+    ['Befizetett / fizetendő IFA', ft(s('ifa'))],
+    ['Befizetett / fizetendő TFH', ft(s('tfh'))],
+    ['Szobák száma', String(Number(D.set.SZOBA) || 1)],
+    ['Tételes átalányadó egy évre', tet ? ft(tet) + ' (4 részletben)' : '–']
+  ].map(r => `<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('');
+}
+
 /* ---- részletes elemzések ---- */
 const U = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
 const ISO = t => new Date(t).toISOString().slice(0, 10);
@@ -529,7 +642,7 @@ async function load(quiet) {
   try {
     D = await call('appData');
     $('loading').classList.add('hide');
-    renderPlats(); setupFields(); calc(); renderKim(); try { renderGraf(); } catch (e) { console.error(e); }
+    renderPlats(); setupFields(); calc(); renderKim(); try { renderAdo(); } catch (e) { console.error(e); } try { renderGraf(); } catch (e) { console.error(e); }
     if (!quiet) { renderRezsi(); tab('fog'); }
   } catch (e) {
     $('loading').innerHTML = '<div class="msg err">Nem sikerült betölteni: ' + esc(e) + '</div>';
