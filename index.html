@@ -479,11 +479,11 @@ function renderAdo() {
       ['Bruttó bevétel', ft(m.brutto)],
       ['Vendégéjszakák', Math.round(m.ejsz) + ' éj'],
       ['IFA alapja (' + Math.round(rIFA * 100) + '%)', rIFA ? ft(m.ifa / rIFA) : '–'],
-      ['IFA fizetendő · határidő', ft(m.ifa) + ' · ' + dhu(m.ifaHat)],
+      ['IFA fizetendő', ft(m.ifa) + ', ' + dhu(m.ifaHat) + '-ig'],
       ['TFH alapja (' + Math.round(rTFH * 100) + '%)', rTFH ? ft(m.tfh / rTFH) : '–'],
-      ['TFH fizetendő · határidő', ft(m.tfh) + ' · ' + dhu(m.tfhHat)],
+      ['TFH fizetendő', ft(m.tfh) + ', ' + dhu(m.tfhHat) + '-ig'],
       ['Platform-jutalék', ft(m.jut)],
-      ['ÁFA fizetendő · határidő', ft(m.afa) + ' · ' + dhu(m.tfhHat)],
+      ['ÁFA fizetendő', ft(m.afa) + ', ' + dhu(m.tfhHat) + '-ig'],
       ['Nálatok marad (adók után)', ft(m.netto)]
     ];
     return `<details><summary><span style="font-weight:600">${HU_M[mi]}</span>${KINDS.map(k => cell(m, k)).join('')}</summary><div class="basis">${rows.map(r => `<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')}</div></details>`;
