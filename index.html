@@ -132,6 +132,8 @@ h2{margin:0;font-size:16px;font-weight:700}
 
   <!-- ÚJ FOGLALÁS -->
   <section id="p-fog" class="hide" style="display:flex;flex-direction:column;gap:18px">
+    <div id="bkBox" class="msg hide" style="background:var(--soft);color:var(--pri2)"></div>
+    <div id="pend" class="hide"></div>
     <div id="fogDone" class="hide"></div>
     <div id="fogForm" style="display:flex;flex-direction:column;gap:18px">
       <div class="f"><span class="lbl">Hol foglalta?</span>
@@ -227,7 +229,7 @@ const KEY = (() => {
   try { if (m) localStorage.setItem('westbp_k', m[1]); return m ? m[1] : (localStorage.getItem('westbp_k') || ''); } catch (e) { return m ? m[1] : ''; }
 })();
 const PLATS = ['Airbnb', 'Booking', 'Szállás.hu', 'Web', 'Egyéb'];
-let D = null, plat = 'Booking', cur = 'EUR', ad = 2, kd = 0, rzMonth = '';
+let D = null, plat = 'Booking', cur = 'EUR', ad = 2, kd = 0, rzMonth = '', bkId = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grp = n => String(Math.round(Math.abs(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -322,6 +324,7 @@ function calc() {
 $('saveFog').onclick = async () => {
   const b = { plat, name: $('name').value.trim(), arr: $('arr').value, dep: $('dep').value, adults: ad, kids: kd,
     cur: (plat === 'Booking' || (plat === 'Web' && cur === 'EUR')) ? 'EUR' : 'Ft', note: $('note').value.trim() };
+  if (bkId && plat === 'Booking') b.bk = bkId;
   if (plat === 'Airbnb') { b.payout = $('amt').value; b.fee = $('fee').value; } else { b.total = $('amt').value; b.fee = $('fee').value; }
   const err = !b.name ? 'Írd be a vendég nevét.' : (!b.arr || !b.dep) ? 'Add meg az érkezést és a távozást.' : (b.dep <= b.arr) ? 'A távozás az érkezés utáni nap legyen.' : !num($('amt').value) ? 'Írd be az összeget.' : '';
   $('fogErr').classList.toggle('hide', !err); $('fogErr').textContent = err;
@@ -338,6 +341,7 @@ $('saveFog').onclick = async () => {
       <span class="hint">Bekerült a táblázat ${r ? r.row : ''}. sorába, és megy róla visszaigazoló levél.</span></div>
       <button class="btn" type="button" id="again">Új foglalás felvitele</button>`;
     $('again').onclick = resetFog;
+    bkId = ''; $('bkBox').classList.add('hide');
     load(true);
   } catch (e) {
     $('fogErr').classList.remove('hide'); $('fogErr').textContent = 'Nem sikerült menteni: ' + e;
@@ -346,7 +350,34 @@ $('saveFog').onclick = async () => {
 function resetFog() {
   ['name','arr','dep','amt','fee','note'].forEach(id => $(id).value = '');
   ad = 2; kd = 0; $('ad').textContent = ad; $('kd').textContent = kd;
+  bkId = ''; $('bkBox').classList.add('hide');
   $('fogDone').className = 'hide'; $('fogForm').classList.remove('hide'); calc(); window.scrollTo(0, 0);
+}
+
+/* ---- e-mailből jött, kitöltésre váró Booking-foglalások ---- */
+function renderPend() {
+  const P = D.pending || [];
+  const el = $('pend');
+  el.classList.toggle('hide', !P.length);
+  if (!P.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card" style="gap:0;border-color:#F0C9A8;background:#FFF8F1"><h2 style="margin-bottom:4px">Kitöltésre vár (${P.length})</h2>
+    <span class="hint" style="margin-bottom:6px">Booking-foglalás jött e-mailben, de a Booking levelében nincs ár. Koppints rá, és írd be a végösszeget és a jutalékot.</span>
+    ${P.map((x, i) => `<div class="due"><div class="t"><b>Booking #${esc(x.id)}</b><span>${dhu(x.arr)}${x.dep ? '–' + dhu(x.dep) : ''}${x.dep ? ' · ' + days(x.arr, x.dep) + ' éj' : ''}</span></div><button class="btn3" type="button" data-pf="${i}">Kitöltöm</button></div>`).join('')}
+    <button class="btn2" type="button" id="pendDrop" style="margin-top:10px">Egyiket sem kell felvinni? Elrejtés…</button></div>`;
+  el.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => fillPend(P[+b.dataset.pf]));
+  $('pendDrop').onclick = async () => {
+    const id = prompt('Melyik foglalásszámot rejtsem el? (pl. lemondták, de nem jött róla levél)\n' + P.map(x => x.id).join(', '));
+    if (!id) return;
+    try { await call('appDropPending', id.trim()); await load(true); } catch (e) { alert('Nem sikerült: ' + e); }
+  };
+}
+function fillPend(x) {
+  resetFog();
+  bkId = x.id; plat = 'Booking'; cur = 'EUR'; renderPlats(); setupFields();
+  $('name').value = 'Booking #' + x.id; $('arr').value = x.arr; $('dep').value = x.dep || '';
+  $('bkBox').innerHTML = `<b>Booking #${esc(x.id)}</b> kitöltése. Nézd meg a Booking appban a vendég nevét, létszámát, a végösszeget és a jutalékot, és írd be őket.`;
+  $('bkBox').classList.remove('hide');
+  calc(); tab('fog'); setTimeout(() => $('amt').focus(), 300);
 }
 
 /* ---- rezsi ---- */
@@ -643,7 +674,13 @@ async function load(quiet) {
     D = await call('appData');
     $('loading').classList.add('hide');
     renderPlats(); setupFields(); calc(); renderKim(); try { renderAdo(); } catch (e) { console.error(e); } try { renderGraf(); } catch (e) { console.error(e); }
-    if (!quiet) { renderRezsi(); tab('fog'); }
+    renderPend();
+    if (!quiet) {
+      renderRezsi(); tab('fog');
+      const m = location.hash.match(/bk=(\d+)/);
+      const x = m && (D.pending || []).find(p => p.id === m[1]);
+      if (x) fillPend(x);
+    }
   } catch (e) {
     $('loading').innerHTML = '<div class="msg err">Nem sikerült betölteni: ' + esc(e) + '</div>';
   }
