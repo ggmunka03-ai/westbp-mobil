@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="West BP">
+<meta name="theme-color" content="#1F5F8B">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>West BP apartman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6F2;--ink:#1C1E21;--ink2:#3D434A;--mut:#5F6670;--line:#E2DED5;--in:#CFCBC2;--pri:#1F5F8B;--pri2:#163F5C;--soft:#E3EEF6;--warn:#B4570F;--warnbg:#FBEFE3;--ok:#2E7D4F;--okbg:#E6F2EA;--seg:#ECE9E2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 110px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-direction:column;gap:2px}
+.brand{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.06em}
+h1{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;font-weight:700;line-height:1.15}
+h2{margin:0;font-size:16px;font-weight:700}
+.lbl{font-size:13px;font-weight:600;color:var(--ink2)}
+.hint{font-size:12px;color:var(--mut);line-height:1.4}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f input,.f select,.f textarea{font-size:17px;background:#fff;border:1px solid var(--in);border-radius:12px;padding:11px 13px;min-height:48px;width:100%}
+.f input:focus,.f textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--seg);padding:4px;border-radius:14px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{border:0;border-radius:10px;min-height:44px;background:transparent;font-size:15px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff;font-weight:700}
+.chip{display:inline-flex;align-items:center;font-size:14px;font-weight:600;background:var(--soft);color:var(--pri2);border-radius:999px;padding:8px 14px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--in);background:#fff;font-size:22px;line-height:1}
+.step b{font-size:19px;min-width:22px;text-align:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--ink2)}
+.row span:last-child{font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
+.total{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline}
+.big{font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:700;color:var(--pri)}
+.btn{border:0;border-radius:14px;min-height:54px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;width:100%}
+.btn:disabled{opacity:.55}
+.btn2{border:1px solid var(--in);border-radius:12px;min-height:44px;background:#fff;font-size:15px;font-weight:600;padding:0 14px}
+.btn3{border:0;border-radius:10px;min-height:40px;background:var(--pri);color:#fff;font-size:14px;font-weight:700;padding:0 14px;white-space:nowrap}
+.msg{border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45}
+.msg.ok{background:var(--okbg);color:#1E5636}
+.msg.err{background:var(--warnbg);color:#7A3A0A}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .v{font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .k{font-size:12px;font-weight:600;color:var(--mut)}
+.kpi.main{grid-column:1/-1;background:var(--pri);border-color:var(--pri);color:#fff}
+.kpi.main .k{color:#C9DCEB}.kpi.main .v{font-size:30px}
+.due{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.due:first-of-type{border-top:0}
+.due .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.due .t b{font-size:15px}
+.due .t span{font-size:13px;color:var(--mut)}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.pill.late{background:#F8D7C4;color:#7A3A0A}.pill.soon{background:var(--warnbg);color:var(--warn)}.pill.ok{background:var(--soft);color:var(--pri2)}
+.mrow{display:grid;grid-template-columns:62px 1fr 92px;align-items:center;gap:10px;font-size:14px;padding:5px 0}
+.bar{height:12px;border-radius:6px;background:var(--seg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.mrow .n{text-align:right;font-weight:600}
+.bk{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.bk:first-of-type{border-top:0}
+.bk .l{min-width:0;display:flex;flex-direction:column;gap:2px}
+.bk .l b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .l span{color:var(--mut);font-size:13px}
+.bk .r{text-align:right;white-space:nowrap;font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);min-height:52px;border-radius:12px}
+.tabs button[aria-selected=true]{color:var(--pri);background:var(--soft)}
+.tabs svg{width:24px;height:24px}
+.hide{display:none!important}
+.load{display:flex;align-items:center;justify-content:center;gap:10px;padding:60px 0;color:var(--mut)}
+.spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.rz{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px}
+.rz .lbl{display:flex;flex-direction:column;gap:2px}
+.rz .lbl span{font-size:12px;font-weight:500;color:var(--mut)}
+.rz input{font-size:17px;background:#fff;border:1px solid var(--in);border-radius:12px;padding:10px 12px;min-height:46px;width:100%;text-align:right}
+.rz input:not(:placeholder-shown){border-color:var(--pri);background:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">WEST BUDAPEST APARTMAN</span><h1 id="title">Új foglalás</h1></div>
+  <div id="loading" class="load"><div class="spin"></div>Betöltés…</div>
+
+  <!-- ÚJ FOGLALÁS -->
+  <section id="p-fog" class="hide" style="display:flex;flex-direction:column;gap:18px">
+    <div id="fogDone" class="hide"></div>
+    <div id="fogForm" style="display:flex;flex-direction:column;gap:18px">
+      <div class="f"><span class="lbl">Hol foglalta?</span>
+        <div class="seg" id="platSeg"></div>
+        <span class="hint" id="platHint"></span>
+      </div>
+      <div class="f"><label class="lbl" for="name">Vendég neve</label><input id="name" autocomplete="off" placeholder="pl. Kovács Anna"></div>
+      <div class="grid2">
+        <div class="f"><label class="lbl" for="arr">Érkezés</label><input id="arr" type="date"></div>
+        <div class="f"><label class="lbl" for="dep">Távozás</label><input id="dep" type="date"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+        <span class="chip" id="nights">– éjszaka</span>
+      </div>
+      <div class="grid2">
+        <div class="f"><span class="lbl">Felnőtt</span><div class="step"><button type="button" data-st="ad" data-d="-1" aria-label="Kevesebb felnőtt">−</button><b id="ad">2</b><button type="button" data-st="ad" data-d="1" aria-label="Több felnőtt">+</button></div></div>
+        <div class="f"><span class="lbl">Gyerek (18 év alatt)</span><div class="step"><button type="button" data-st="kd" data-d="-1" aria-label="Kevesebb gyerek">−</button><b id="kd">0</b><button type="button" data-st="kd" data-d="1" aria-label="Több gyerek">+</button></div></div>
+      </div>
+      <div class="f hide" id="curBox"><span class="lbl">Pénznem</span><div class="seg two" id="curSeg"><button type="button" data-cur="Ft" aria-pressed="true">Forint</button><button type="button" data-cur="EUR" aria-pressed="false">Euró</button></div></div>
+      <div class="grid2">
+        <div class="f"><label class="lbl" for="amt" id="amtL">Végösszeg</label><input id="amt" inputmode="decimal" placeholder="0"></div>
+        <div class="f" id="feeBox"><label class="lbl" for="fee" id="feeL">Jutalék</label><input id="fee" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="f"><label class="lbl" for="note">Megjegyzés (nem kötelező)</label><input id="note" autocomplete="off"></div>
+      <div class="card" id="calc">
+        <h2>A rendszer kiszámolja</h2>
+        <div id="calcRows" style="display:flex;flex-direction:column;gap:7px"></div>
+        <div class="total"><span style="font-size:15px;font-weight:700">Nálatok marad</span><span class="big" id="calcNet">–</span></div>
+        <span class="hint" id="calcHint"></span>
+      </div>
+      <div id="fogErr" class="msg err hide"></div>
+      <button class="btn" id="saveFog" type="button">Mentés</button>
+      <span class="hint" style="text-align:center;margin-top:-8px">Mentés után azonnal bekerül a táblázatba, és jön róla egy visszaigazoló levél.</span>
+    </div>
+  </section>
+
+  <!-- REZSI -->
+  <section id="p-rez" class="hide" style="flex-direction:column;gap:16px">
+    <div class="f"><span class="lbl">Melyik hónap?</span><div class="seg two" id="rzMonthSeg"></div></div>
+    <div class="msg" style="background:var(--soft);color:var(--pri2)">Csak azt írd be, ami <b>változott</b>. Amit üresen hagysz, annál a múlt havi összeg marad.</div>
+    <div class="card" id="rzFields" style="gap:12px"></div>
+    <div class="f"><label class="lbl" for="rzDesc">Egyéb leírása</label><input id="rzDesc" autocomplete="off" placeholder="pl. csaptelep csere"></div>
+    <div id="rzMsg" class="msg hide"></div>
+    <button class="btn" id="saveRz" type="button">Rezsi mentése</button>
+  </section>
+
+  <!-- KIMUTATÁS -->
+  <section id="p-kim" class="hide" style="flex-direction:column;gap:18px">
+    <div class="kpis" id="kpis"></div>
+    <div class="card" style="gap:0"><h2 style="margin-bottom:6px">Befizetendő</h2><div id="dues"></div></div>
+    <div class="card" style="gap:4px"><h2 style="margin-bottom:8px" id="mTitle">Havi bevétel</h2><div id="mbars"></div><span class="hint" style="margin-top:6px">Bruttó bevétel havonta, az éjszakák szerint szétosztva.</span></div>
+    <div class="card" style="gap:0"><h2 style="margin-bottom:6px">Legutóbbi foglalások</h2><div id="recent"></div></div>
+    <button class="btn2" type="button" id="reload">Frissítés</button>
+  </section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="fog" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>Új foglalás</button>
+  <button type="button" role="tab" data-tab="rez" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 13l-2 3h4l-2 3"/></svg>Rezsi</button>
+  <button type="button" role="tab" data-tab="kim" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Kimutatás</button>
+</nav>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyOsGje9SWXhFnJ9P5yJOH981UXZ0Z43_g1QbVuYpFToUJjojBfGGDv5ShzTeweJ9it3g/exec';
+const KEY = (() => {
+  const m = location.hash.match(/k=([0-9a-f]{20,})/);
+  try { if (m) localStorage.setItem('westbp_k', m[1]); return m ? m[1] : (localStorage.getItem('westbp_k') || ''); } catch (e) { return m ? m[1] : ''; }
+})();
+const PLATS = ['Airbnb', 'Booking', 'Szállás.hu', 'Web', 'Egyéb'];
+let D = null, plat = 'Booking', cur = 'EUR', ad = 2, kd = 0, rzMonth = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grp = n => String(Math.round(Math.abs(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const ft = n => ((n || 0) < 0 ? '−' : '') + grp(n) + ' Ft';
+const num = s => { const x = Number(String(s || '').replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : 0; };
+const HU_M = ['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'];
+const HU_MF = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+const dhu = iso => { if (!iso) return ''; const p = iso.split('-'); return HU_M[+p[1]-1] + ' ' + (+p[2]) + '.'; };
+const mhu = m => { const p = m.split('-'); return p[0] + '. ' + HU_MF[+p[1]-1]; };
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+async function call(fn, ...args) {
+  if (!KEY) throw 'Ez a link nem érvényes (hiányzik a kulcs).';
+  let r;
+  try {
+    r = await fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: KEY, fn: fn, args: args }) });
+  } catch (e) { throw 'Nincs kapcsolat. Ellenőrizd az internetet, és próbáld újra.'; }
+  let j; try { j = await r.json(); } catch (e) { throw 'A szerver nem válaszolt rendesen (' + r.status + ').'; }
+  if (!j.ok) throw j.error || 'Ismeretlen hiba.';
+  return j.data;
+}
+
+/* ---- fülek ---- */
+function tab(t) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  ['fog','rez','kim'].forEach(x => { const el = $('p-' + x); el.classList.toggle('hide', x !== t); el.style.display = x === t ? 'flex' : ''; });
+  $('title').textContent = { fog: 'Új foglalás', rez: 'Havi rezsi', kim: 'Kimutatás' }[t];
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+/* ---- foglalás ---- */
+function renderPlats() {
+  $('platSeg').innerHTML = PLATS.map(p => `<button type="button" aria-pressed="${p === plat}" data-p="${esc(p)}">${esc(p)}</button>`).join('');
+  $('platSeg').querySelectorAll('button').forEach(b => b.onclick = () => { plat = b.dataset.p; if (plat === 'Booking') cur = 'EUR'; else if (plat !== 'Web') cur = 'Ft'; renderPlats(); setupFields(); calc(); });
+}
+function setupFields() {
+  const web = plat === 'Web';
+  $('curBox').classList.toggle('hide', !web);
+  $('curSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === cur));
+  const c = cur === 'EUR' ? 'EUR' : 'Ft';
+  const t = {
+    Airbnb: ['Kifizetés (Ft)', 'Airbnb díja (Ft)', 'Az Airbnb-n a „kifizetés” összegét írd be (amit nektek utal).'],
+    Booking: ['Végösszeg (EUR, IFA-val)', 'Booking jutalék (EUR)', 'A Booking euróban számol; az árfolyamot a rendszer az MNB-től kéri le.'],
+    'Szállás.hu': ['Végösszeg (Ft, IFA-val)', 'Jutalék (Ft, ha tudod)', 'Ha a jutalékot nem tudod, hagyd üresen: a rendszer a beállított %-kal számol.'],
+    Web: ['Végösszeg (' + c + ', IFA-val)', '', 'Saját weboldalas foglalás: nincs jutalék.'],
+    'Egyéb': ['Végösszeg (Ft)', '', 'Bármilyen más foglalás.']
+  }[plat];
+  $('amtL').textContent = t[0]; $('feeL').textContent = t[1]; $('platHint').textContent = t[2];
+  $('feeBox').classList.toggle('hide', !t[1]);
+  if (!t[1]) $('fee').value = '';
+}
+$('curSeg').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.cur; setupFields(); calc(); });
+document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+  if (b.dataset.st === 'ad') ad = Math.max(1, Math.min(8, ad + +b.dataset.d)); else kd = Math.max(0, Math.min(8, kd + +b.dataset.d));
+  $('ad').textContent = ad; $('kd').textContent = kd; calc();
+});
+['arr','dep','amt','fee'].forEach(id => $(id).addEventListener('input', calc));
+$('arr').addEventListener('change', () => { if ($('arr').value && (!$('dep').value || $('dep').value <= $('arr').value)) { const d = new Date($('arr').value); d.setDate(d.getDate() + 1); $('dep').value = d.toISOString().slice(0, 10); } calc(); });
+
+function calc() {
+  if (!D) return;
+  const S = D.set, isEur = (plat === 'Booking') || (plat === 'Web' && cur === 'EUR');
+  const rate = isEur ? (D.rate || 0) : 1;
+  const n = ($('arr').value && $('dep').value) ? days($('arr').value, $('dep').value) : 0;
+  $('nights').textContent = n > 0 ? n + ' éjszaka' : '– éjszaka';
+  const amt = num($('amt').value), fee = num($('fee').value);
+  let T, Sj;
+  if (plat === 'Airbnb') { T = amt + (S.AIRBNB_ALAP === 'díj előtti' ? fee : 0); Sj = fee; }
+  else { T = amt * rate; Sj = fee * rate; }
+  const U = (ad + kd) ? ad / (ad + kd) : 1;
+  const V = T / (1 + S.IFA * U);
+  if (plat === 'Szállás.hu' && !fee) Sj = V * S.SZJ * 1.27;
+  if (plat === 'Web' || plat === 'Egyéb') Sj = 0;
+  const W = V * U * S.IFA;
+  const Y = (plat === 'Airbnb' || plat === 'Booking') ? Sj * S.AFA : 0;
+  const X = (V - (S.TFH_AFA_LEVON === 'igen' ? Y : 0)) * S.TFH;
+  const AG = (plat === 'Airbnb' && S.AIRBNB_ALAP === 'kifizetés') ? 0 : Sj;
+  const Z = T - AG - W - X - Y;
+  const rows = [];
+  if (isEur) rows.push(['MNB-árfolyam ma', D.rate ? D.rate.toLocaleString('hu-HU', {minimumFractionDigits: 2}) + ' Ft' : 'nem elérhető']);
+  rows.push([plat === 'Airbnb' ? 'Kifizetés' : 'Végösszeg forintban', ft(T)]);
+  if (AG) rows.push([plat + ' jutalék', '− ' + ft(AG)]);
+  rows.push(['IFA (' + Math.round(S.IFA * 100) + '%' + (kd ? ', gyerek mentes' : '') + ')', '− ' + ft(W)]);
+  rows.push(['TFH (' + Math.round(S.TFH * 100) + '%)', '− ' + ft(X)]);
+  if (Y) rows.push(['ÁFA a jutalék után (' + Math.round(S.AFA * 100) + '%)', '− ' + ft(Y)]);
+  if (n > 0 && T) rows.push(['Egy éjszaka (bruttó)', ft(T / n)]);
+  $('calcRows').innerHTML = rows.map(r => `<div class="row"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('');
+  $('calcNet').textContent = amt ? ft(Z) : '–';
+  $('calcHint').textContent = isEur ? 'Becslés a mai árfolyammal. Az adóhoz használt árfolyam az érkezés napján kerül be.' : '';
+}
+
+$('saveFog').onclick = async () => {
+  const b = { plat, name: $('name').value.trim(), arr: $('arr').value, dep: $('dep').value, adults: ad, kids: kd,
+    cur: (plat === 'Booking' || (plat === 'Web' && cur === 'EUR')) ? 'EUR' : 'Ft', note: $('note').value.trim() };
+  if (plat === 'Airbnb') { b.payout = $('amt').value; b.fee = $('fee').value; } else { b.total = $('amt').value; b.fee = $('fee').value; }
+  const err = !b.name ? 'Írd be a vendég nevét.' : (!b.arr || !b.dep) ? 'Add meg az érkezést és a távozást.' : (b.dep <= b.arr) ? 'A távozás az érkezés utáni nap legyen.' : !num($('amt').value) ? 'Írd be az összeget.' : '';
+  $('fogErr').classList.toggle('hide', !err); $('fogErr').textContent = err;
+  if (err) return;
+  $('saveFog').disabled = true; $('saveFog').textContent = 'Mentés…';
+  try {
+    const r = await call('appSaveBooking', b);
+    $('fogForm').classList.add('hide');
+    $('fogDone').className = '';
+    $('fogDone').innerHTML = `<div class="card" style="gap:12px;border-color:#BBD9C5">
+      <div style="display:flex;align-items:center;gap:10px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><h2 style="font-size:19px">Mentve</h2></div>
+      <div class="row"><span>${esc(b.plat)} · ${esc(b.name)}</span><span>${dhu(b.arr)}–${dhu(b.dep)}</span></div>
+      ${r && r.net != null ? `<div class="total"><span style="font-size:15px;font-weight:700">Nálatok marad${r.estimate ? ' (becslés)' : ''}</span><span class="big">${ft(r.net)}</span></div>` : ''}
+      <span class="hint">Bekerült a táblázat ${r ? r.row : ''}. sorába, és megy róla visszaigazoló levél.</span></div>
+      <button class="btn" type="button" id="again">Új foglalás felvitele</button>`;
+    $('again').onclick = resetFog;
+    load(true);
+  } catch (e) {
+    $('fogErr').classList.remove('hide'); $('fogErr').textContent = 'Nem sikerült menteni: ' + e;
+  } finally { $('saveFog').disabled = false; $('saveFog').textContent = 'Mentés'; }
+};
+function resetFog() {
+  ['name','arr','dep','amt','fee','note'].forEach(id => $(id).value = '');
+  ad = 2; kd = 0; $('ad').textContent = ad; $('kd').textContent = kd;
+  $('fogDone').className = 'hide'; $('fogForm').classList.remove('hide'); calc(); window.scrollTo(0, 0);
+}
+
+/* ---- rezsi ---- */
+function renderRezsi() {
+  const t = D.today.slice(0, 7);
+  const d = new Date(D.today); d.setDate(1); d.setMonth(d.getMonth() - 1);
+  const prev = d.toISOString().slice(0, 7);
+  if (!rzMonth) rzMonth = t;
+  $('rzMonthSeg').innerHTML = [prev, t].map(m => `<button type="button" aria-pressed="${m === rzMonth}" data-m="${m}">${esc(mhu(m).split(' ')[1])}</button>`).join('');
+  $('rzMonthSeg').querySelectorAll('button').forEach(b => b.onclick = () => { rzMonth = b.dataset.m; renderRezsi(); });
+  const idx = D.rezsi.findIndex(r => r.m === rzMonth);
+  const curR = D.rezsi[idx] || { vals: [] }, prevR = D.rezsi[idx - 1] || { vals: [] };
+  $('rzFields').innerHTML = D.rezsiFields.map((f, i) => {
+    const egyeb = i === D.rezsiFields.length - 1;
+    const now = curR.vals[i], before = prevR.vals[i];
+    const sub = egyeb ? 'Egyszeri kiadás – mindig külön kell beírni' : (now != null ? 'Most: ' + ft(now) : (before != null ? 'Múlt hónapban: ' + ft(before) : ''));
+    return `<div class="rz"><label class="lbl" for="rz${i}">${esc(f)}<span>${esc(sub)}</span></label><input id="rz${i}" inputmode="numeric" placeholder="${egyeb ? '0' : 'változatlan'}"></div>`;
+  }).join('');
+  $('rzDesc').value = '';
+}
+$('saveRz').onclick = async () => {
+  const vals = {};
+  D.rezsiFields.forEach((f, i) => { const v = $('rz' + i).value.trim(); if (v !== '') vals[f] = String(num(v)); });
+  $('saveRz').disabled = true; $('saveRz').textContent = 'Mentés…';
+  try {
+    const lines = await call('appSaveRezsi', { m: rzMonth, vals, leiras: $('rzDesc').value.trim() });
+    $('rzMsg').className = 'msg ok';
+    $('rzMsg').innerHTML = '<b>Mentve – ' + esc(mhu(rzMonth)) + '</b><br>' + (lines || []).map(esc).join('<br>');
+    await load(true); renderRezsi();
+  } catch (e) { $('rzMsg').className = 'msg err'; $('rzMsg').textContent = 'Nem sikerült menteni: ' + e; }
+  finally { $('saveRz').disabled = false; $('saveRz').textContent = 'Rezsi mentése'; }
+};
+
+/* ---- kimutatás ---- */
+function renderKim() {
+  const ev = String(D.set.EV || D.today.slice(0, 4));
+  const ms = D.months.filter(m => m.m.startsWith(ev));
+  const sum = k => ms.reduce((a, m) => a + (m[k] || 0), 0);
+  const nights = sum('ejsz');
+  const start = ev + '-01-01', end = (D.today.slice(0, 4) === ev) ? D.today : ev + '-12-31';
+  const occ = nights / (days(start, end) + 1);
+  $('kpis').innerHTML = [
+    ['main', 'Bruttó bevétel ' + ev, ft(sum('brutto'))],
+    ['', 'Nettó adók után', ft(sum('netto'))],
+    ['', 'Nettó rezsi után', ft(sum('nettoR'))],
+    ['', 'Kiadott éjszakák', Math.round(nights) + ' éj'],
+    ['', 'Kihasználtság', Math.round(occ * 100) + '%'],
+    ['', 'IFA + TFH + ÁFA', ft(sum('ifa') + sum('tfh') + sum('afa'))],
+    ['', 'Bruttó / éjszaka', nights ? ft(sum('brutto') / nights) : '–']
+  ].map(k => `<div class="kpi ${k[0]}"><span class="k">${esc(k[1])}</span><span class="v">${esc(k[2])}</span></div>`).join('');
+  // befizetendő
+  const items = [];
+  D.months.forEach(m => {
+    const closed = m.m < D.today.slice(0, 7);
+    if (!closed) return;
+    if (m.ifa > 0 && !m.ifaKesz) items.push({ m: m.m, kind: 'IFA', amt: m.ifa, date: m.ifaHat });
+    if (m.tfh > 0 && !m.tfhKesz) items.push({ m: m.m, kind: 'TFH', amt: m.tfh, date: m.tfhHat });
+    if (m.afa > 0 && !m.afaKesz) items.push({ m: m.m, kind: 'ÁFA', amt: m.afa, date: m.tfhHat });
+  });
+  D.yearly.forEach(y => { if (days(D.today, y.date) <= 45) items.push({ kind: y.name, amt: y.amount, date: y.date, yearly: true }); });
+  items.sort((a, b) => a.date < b.date ? -1 : 1);
+  $('dues').innerHTML = items.length ? items.map((x, i) => {
+    const l = days(D.today, x.date);
+    const pill = l < 0 ? `<span class="pill late">lejárt</span>` : l <= 3 ? `<span class="pill soon">${l === 0 ? 'ma' : l + ' nap'}</span>` : `<span class="pill ok">${l} nap</span>`;
+    return `<div class="due"><div class="t"><b>${esc(x.kind)}${x.m ? ' – ' + esc(HU_MF[+x.m.split('-')[1] - 1]) : ''}${x.amt ? ': ' + ft(x.amt) : ''}</b><span>Határidő: ${dhu(x.date)} ${pill}</span></div>${x.yearly ? '' : `<button class="btn3" type="button" data-paid="${i}">Befizetve</button>`}</div>`;
+  }).join('') : '<span class="hint" style="padding:6px 0">Most nincs befizetendő tétel.</span>';
+  $('dues').querySelectorAll('[data-paid]').forEach(b => b.onclick = async () => {
+    const x = items[+b.dataset.paid]; b.disabled = true; b.textContent = '…';
+    try { await call('appMarkPaid', x.m, x.kind); await load(true); } catch (e) { b.disabled = false; b.textContent = 'Hiba'; }
+  });
+  // havi sávok
+  $('mTitle').textContent = 'Havi bevétel ' + ev;
+  const max = Math.max(1, ...ms.map(m => m.brutto));
+  $('mbars').innerHTML = ms.map(m => `<div class="mrow"><span>${HU_M[+m.m.split('-')[1] - 1]}</span><div class="bar"><i style="width:${Math.round(m.brutto / max * 100)}%"></i></div><span class="n">${m.brutto ? grp(m.brutto / 1000) + ' e Ft' : '–'}</span></div>`).join('');
+  $('recent').innerHTML = D.recent.length ? D.recent.map(r => `<div class="bk"><div class="l"><b>${esc(r.name)}</b><span>${esc(r.plat)} · ${dhu(r.arr)}–${dhu(r.dep)} · ${r.nights} éj</span></div><div class="r">${ft(r.brutto)}<br><span style="font-weight:500;color:var(--mut);font-size:13px">marad ${ft(r.net)}</span></div></div>`).join('') : '<span class="hint">Még nincs foglalás.</span>';
+}
+$('reload').onclick = () => load(true);
+
+async function load(quiet) {
+  if (!quiet) { $('loading').classList.remove('hide'); }
+  try {
+    D = await call('appData');
+    $('loading').classList.add('hide');
+    renderPlats(); setupFields(); calc(); renderKim();
+    if (!quiet) { renderRezsi(); tab('fog'); }
+  } catch (e) {
+    $('loading').innerHTML = '<div class="msg err">Nem sikerült betölteni: ' + esc(e) + '</div>';
+  }
+}
+load(false);
+</script>
+</body>
+</html>
