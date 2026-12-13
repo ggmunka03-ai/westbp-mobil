@@ -420,7 +420,8 @@ function renderExtra(ev, avgAll) {
     const ly1 = Date.UTC(y - 1, mo, 1), ly2 = Date.UTC(y - 1, mo + 1, 1); let ln = 0, lr = 0;
     for (let t = ly1; t < ly2; t += DAY) { const x = NM[ISO(t)]; if (x) { ln++; lr += x.price; } }
     const lyY = new Date(ly1).getUTCFullYear(), lyM = new Date(ly1).getUTCMonth();
-    const cover = lyY >= 2026;
+    const first = (D.bookings || []).reduce((m, x) => x[1] < m ? x[1] : m, '9999');
+    const cover = first <= ISO(ly1);
     const prevTxt = cover ? `tavaly: ${ln} éj · ${ft(lr)}` : ((D.prev && D.prev[lyY]) ? `tavaly: ${ft(D.prev[lyY][lyM])} nettó (régi táblázat)` : 'tavalyi adat nincs');
     const nm = HU_MF[new Date(d1).getUTCMonth()] + (new Date(d1).getUTCFullYear() !== new Date(today).getUTCFullYear() ? ' ' + new Date(d1).getUTCFullYear() : '');
     const warn = cover && ln > 0 && n < ln * 0.5 ? ' <span class="pill soon">lemaradás</span>' : '';
