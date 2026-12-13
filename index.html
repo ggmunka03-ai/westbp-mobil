@@ -179,6 +179,11 @@ h2{margin:0;font-size:16px;font-weight:700}
     <div class="card"><h2>Átlagos éjszakai ár havonta</h2><div id="g3"></div><span class="hint">Bruttó bevétel / kiadott éjszakák. A szaggatott vonal az éves átlag.</span></div>
     <div class="card" style="gap:4px"><h2 style="margin-bottom:6px">Platformok</h2><div class="gl"><span><i style="background:#257de0"></i>Nálatok marad</span><span><i style="background:#f47230"></i>Jutalék</span></div><div id="g4"></div><span class="hint">Az érkezés éve szerint.</span></div>
     <div class="card"><h2>Hová megy a bruttó bevétel</h2><div class="stack" id="g5s"></div><div id="g5"></div><span class="hint">Az Airbnb díja itt nem jutalékként szerepel, mert a kifizetés már a díj levonása után érkezik.</span></div>
+    <div class="card"><h2>Előre lekötött foglalások</h2><div id="xC"></div><span class="hint">A következő 3 hónapra eddig bent lévő foglalások, a tavalyi ugyanilyen hónaphoz képest.</span></div>
+    <div class="card"><h2>A hét napjai</h2><div id="xB"></div><span class="hint">Melyik napon volt vendég éjszakára (pl. „péntek” = péntekről szombatra), és mennyi volt átlagosan az éjszakai ár.</span></div>
+    <div class="card"><h2>Hány nappal előre foglalnak</h2><div id="xA"></div></div>
+    <div class="card"><h2>Megtérülés és adók</h2><div id="xD"></div></div>
+    <div class="card"><h2>Események</h2><div id="xE"></div></div>
   </section>
 </div>
 
@@ -394,6 +399,88 @@ function renderKim() {
 }
 $('reload').onclick = () => load(true);
 
+/* ---- részletes elemzések ---- */
+const U = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const ISO = t => new Date(t).toISOString().slice(0, 10);
+const DAY = 864e5;
+function nightsMap() { // éjszaka dátuma → { price, plat }
+  const m = {};
+  (D.bookings || []).forEach(b => { const n = Math.round((U(b[2]) - U(b[1])) / DAY); if (n <= 0) return; const pr = b[4] / n; for (let t = U(b[1]); t < U(b[2]); t += DAY) m[ISO(t)] = { price: pr, plat: b[0] }; });
+  return m;
+}
+function bar1(label, pct, val, color) { return `<div class="g1"><span>${label}</span><div class="tr"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${color || COL[0]}"></i></div><span class="v">${val}</span></div>`; }
+function renderExtra(ev, avgAll) {
+  const NM = nightsMap(), today = U(D.today);
+  // C) előre lekötött: aktuális + 2 következő hónap
+  const t0 = new Date(today); let rows = '';
+  for (let k = 0; k < 3; k++) {
+    const y = t0.getUTCFullYear(), mo = t0.getUTCMonth() + k, d1 = Date.UTC(y, mo, 1), d2 = Date.UTC(y, mo + 1, 1);
+    const dim = (d2 - d1) / DAY; let n = 0, rev = 0;
+    for (let t = d1; t < d2; t += DAY) { const x = NM[ISO(t)]; if (x) { n++; rev += x.price; } }
+    const ly1 = Date.UTC(y - 1, mo, 1), ly2 = Date.UTC(y - 1, mo + 1, 1); let ln = 0, lr = 0;
+    for (let t = ly1; t < ly2; t += DAY) { const x = NM[ISO(t)]; if (x) { ln++; lr += x.price; } }
+    const lyY = new Date(ly1).getUTCFullYear(), lyM = new Date(ly1).getUTCMonth();
+    const cover = lyY >= 2026;
+    const prevTxt = cover ? `tavaly: ${ln} éj · ${ft(lr)}` : ((D.prev && D.prev[lyY]) ? `tavaly: ${ft(D.prev[lyY][lyM])} nettó (régi táblázat)` : 'tavalyi adat nincs');
+    const nm = HU_MF[new Date(d1).getUTCMonth()] + (new Date(d1).getUTCFullYear() !== new Date(today).getUTCFullYear() ? ' ' + new Date(d1).getUTCFullYear() : '');
+    const warn = cover && ln > 0 && n < ln * 0.5 ? ' <span class="pill soon">lemaradás</span>' : '';
+    rows += `<div class="pl"><div class="h"><b>${nm}${warn}</b><span>${n} / ${dim} éj · ${ft(rev)}</span></div><div class="stack" style="height:12px;background:var(--seg)"><i style="width:${(n / dim * 100).toFixed(1)}%;background:${COL[0]}"></i></div><span class="s">${prevTxt}</span></div>`;
+  }
+  $('xC').innerHTML = rows;
+  // B) hét napjai (EV év, a mai napig)
+  const WD = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'];
+  const cnt = Array(7).fill(0), occ = Array(7).fill(0), pr = Array(7).fill(0);
+  const s1 = Date.UTC(ev, 0, 1), s2 = Math.min(Date.UTC(ev + 1, 0, 1), today);
+  for (let t = s1; t < s2; t += DAY) { const w = (new Date(t).getUTCDay() + 6) % 7; cnt[w]++; const x = NM[ISO(t)]; if (x) { occ[w]++; pr[w] += x.price; } }
+  $('xB').innerHTML = WD.map((w, i) => bar1(w.slice(0, 3) + '.', cnt[i] ? occ[i] / cnt[i] * 100 : 0, (cnt[i] ? Math.round(occ[i] / cnt[i] * 100) : 0) + '%')).join('') +
+    `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;font-size:11px;color:var(--mut);text-align:center">${WD.map((w, i) => `<span>${w.slice(0, 3)}.<br><b style="color:var(--ink)">${occ[i] ? ef(pr[i] / occ[i]) : '–'}</b></span>`).join('')}</div><span class="hint" style="margin-top:4px">Alsó sor: átlagos éjszakai ár napok szerint.</span>`;
+  // A) előre foglalás
+  const L = (D.bookings || []).filter(b => b[6]).map(b => Math.round((U(b[1]) - U(b[6])) / DAY)).filter(x => x >= 0);
+  if (L.length < 5) {
+    $('xA').innerHTML = `<span class="hint" style="font-size:14px">Még kevés adat: ${L.length} foglalásnál ismert a foglalás napja (ezt mostantól minden új foglalásnál rögzíti a rendszer). 5 foglalás után itt megjelenik, hány nappal előre foglalnak, és mikor érdemes árat emelni vagy last minute kedvezményt adni.</span>`;
+  } else {
+    const B = [['0–7 nap', 0, 7], ['8–30 nap', 8, 30], ['31–60 nap', 31, 60], ['61–120 nap', 61, 120], ['120+ nap', 121, 1e9]];
+    const c = B.map(b => L.filter(x => x >= b[1] && x <= b[2]).length), mx = Math.max(1, ...c);
+    const med = L.slice().sort((a, b) => a - b)[Math.floor(L.length / 2)];
+    $('xA').innerHTML = B.map((b, i) => `<div class="g1" style="grid-template-columns:78px 1fr 40px"><span>${b[0]}</span><div class="tr"><i style="width:${(c[i] / mx * 100).toFixed(1)}%;background:${COL[0]}"></i></div><span class="v">${c[i]}</span></div>`).join('') + `<span class="hint">Átlagosan (medián) <b>${med} nappal</b> az érkezés előtt foglalnak (${L.length} foglalás alapján).</span>`;
+  }
+  // D) megtérülés + adók
+  const evMs = D.months.filter(m => m.m.startsWith(String(ev)) && m.m < D.today.slice(0, 7));
+  const rz = (D.rezsi || []).filter(r => r.m.startsWith(String(ev)) && r.m < D.today.slice(0, 7));
+  const fix = rz.length ? rz.reduce((s, r) => s + r.vals.slice(0, 6).reduce((a, x) => a + (x || 0), 0), 0) / rz.length : 0;
+  const nn = evMs.reduce((s, m) => s + m.ejsz, 0), nt = evMs.reduce((s, m) => s + m.netto, 0), npn = nn ? nt / nn : 0;
+  const need = npn ? Math.ceil(fix / npn) : 0;
+  const under = evMs.filter(m => m.ejsz < need).map(m => HU_M[+m.m.slice(5, 7) - 1]);
+  const ms2 = D.months.filter(m => m.m.startsWith(String(ev)));
+  const gross = ms2.reduce((s, m) => s + m.brutto, 0), forg = ms2.reduce((s, m) => s + m.ifa + m.tfh + m.afa, 0);
+  const tet = (Number(D.set.TETELES) || 0) * (Number(D.set.SZOBA) || 1);
+  const ep = (D.eves || []).filter(x => /építményadó/i.test(x.name));
+  const epY = ep.length ? ep[0].date.slice(0, 4) : '';
+  const epSum = ep.filter(x => x.date.startsWith(epY)).reduce((s, x) => s + x.amount, 0);
+  const taxTot = forg + tet + epSum;
+  $('xD').innerHTML = `<div class="ins" style="background:var(--okbg);color:#1E5636">Havonta kb. <b>${need} kiadott éjszaka</b> fedezi a rendszeres rezsit.</div>
+    <div class="row"><span>Átlagos havi rendszeres rezsi (${ev}, extra nélkül)</span><span>${ft(fix)}</span></div>
+    <div class="row"><span>Egy éjszaka nettója (adók és jutalék után)</span><span>${ft(npn)}</span></div>
+    ${under.length ? `<span class="hint">Ezekben a hónapokban nem jött ki a rezsi: <b>${under.join(', ')}</b></span>` : ''}
+    <h2 style="margin-top:8px">Adók ${ev}-ben (becslés)</h2>
+    <div class="row"><span>IFA + TFH + ÁFA</span><span>${ft(forg)}</span></div>
+    <div class="row"><span>Tételes átalányadó (${D.set.SZOBA || 1} szoba)</span><span>${ft(tet)}</span></div>
+    ${epSum ? `<div class="row"><span>Építményadó (${epY}-es összeg alapján)</span><span>${ft(epSum)}</span></div>` : ''}
+    <div class="total"><span style="font-size:15px;font-weight:700">Összesen</span><span class="big" style="font-size:22px">${ft(taxTot)}</span></div>
+    <span class="hint">A bruttó bevétel ${gross ? Math.round(taxTot / gross * 100) : 0}%-a. Szocho és egyéb járulék nincs benne – ezt Mónival érdemes megerősíteni.</span>`;
+  // E) események
+  const evs = (D.events || []).slice().sort((a, b) => a.s < b.s ? -1 : 1);
+  const past = evs.filter(e => e.e < D.today && e.s.slice(0, 4) >= '2026');
+  let pastHtml = '';
+  if (past.length) {
+    let en = 0, ep2 = 0, tot = 0;
+    past.forEach(e => { for (let t = U(e.s); t <= U(e.e); t += DAY) { tot++; const x = NM[ISO(t)]; if (x) { en++; ep2 += x.price; } } });
+    pastHtml = `<div class="row"><span>Eseménynapok foglaltsága</span><span>${tot ? Math.round(en / tot * 100) : 0}%</span></div><div class="row"><span>Átlagár eseményes éjszakán / máskor</span><span>${en ? ef(ep2 / en) : '–'} / ${ef(avgAll)}</span></div>`;
+  } else pastHtml = `<span class="hint">Az eseménynaptár decembertől indul, ezért a múltbeli hatás még nem mérhető. Az első események után itt látszik, mennyivel volt drágább és foglaltabb a lakás ezeken a napokon.</span>`;
+  const up = evs.filter(e => e.e >= D.today).slice(0, 6);
+  $('xE').innerHTML = pastHtml + `<h2 style="margin-top:8px">Közelgő események</h2>` + (up.length ? up.map(e => `<div class="due"><div class="t"><b>${esc(e.name)}</b><span>${dhu(e.s)}${e.e !== e.s ? '–' + dhu(e.e) : ''} · javasolt ár ${ft(e.price)}/éj</span></div>${e.free > 0 ? `<span class="pill soon">${e.free} szabad éj</span>` : `<span class="pill ok">foglalt</span>`}</div>`).join('') : '<span class="hint">Nincs felvitt közelgő esemény.</span>');
+}
+
 /* ---- grafikonok ---- */
 const COL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17'];
 const ef = n => grp((n || 0) / 1000) + ' e';
@@ -433,6 +520,7 @@ function renderGraf() {
   const pb = P.filter(p => p[1].net + p[1].jut > 0).map(([k, p]) => [k, p.jut / (p.net + p.jut)]).sort((a, b) => b[1] - a[1]);
   if (pb.length > 1 && pb[0][1] > 0.1) ins.push(`A legdrágább csatorna a <b>${esc(pb[0][0])}</b> (a bevétel ${Math.round(pb[0][1] * 100)}%-a jutalék). Minden visszatérő vendéget érdemes a saját weboldalra terelni.`);
   if (tot[1] && tot[2]) { const d = (tot[2] - tot[1]) / tot[1]; ins.push(`${ev}-ben eddig <b>${d >= 0 ? '+' : ''}${Math.round(d * 100)}%</b> a nettó bevétel ${ev - 1}-hez képest.`); }
+  try { renderExtra(ev, avg); } catch (e) { console.error(e); }
   $('gIns').innerHTML = ins.length ? `<div class="ins"><b>Megfigyelések</b><br>${ins.map(x => '• ' + x).join('<br>')}</div>` : '';
 }
 
